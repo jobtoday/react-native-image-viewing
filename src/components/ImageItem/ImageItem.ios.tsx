@@ -170,7 +170,6 @@ const ImageItem = ({
         scrollEventThrottle={1}
         onScroll={onScroll}
       >
-        {(!loaded || !imageDimensions) && <ImageLoading />}
         <TouchableWithoutFeedback
           onPress={doubleTapToZoomEnabled ? handleDoubleTap : undefined}
           onLongPress={onLongPressHandler}
@@ -183,11 +182,21 @@ const ImageItem = ({
           />
         </TouchableWithoutFeedback>
       </ScrollView>
+      {(!loaded || !imageDimensions) && (
+        <View style={styles.loading} pointerEvents="none">
+          <ImageLoading />
+        </View>
+      )}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
+  loading: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+  },
   listItem: {
     width: SCREEN_WIDTH,
     height: SCREEN_HEIGHT,
