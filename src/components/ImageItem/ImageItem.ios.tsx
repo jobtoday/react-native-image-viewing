@@ -6,7 +6,7 @@
  *
  */
 
-import React, { useCallback, useRef, useState } from "react";
+import React, { useCallback, useMemo, useRef, useState } from "react";
 
 import {
   Animated,
@@ -24,7 +24,11 @@ import {
 import useDoubleTapToZoom from "../../hooks/useDoubleTapToZoom";
 import useImageDimensions from "../../hooks/useImageDimensions";
 
-import { getImageStyles, getImageTransform } from "../../utils";
+import {
+  getImageStyles,
+  getImageTransform,
+  getImageTranslate,
+} from "../../utils";
 import { ImageSource } from "../../@types";
 import { ImageLoading } from "./ImageLoading";
 
@@ -59,7 +63,22 @@ const ImageItem = ({
   const imageDimensions = useImageDimensions(imageSrc);
   const handleDoubleTap = useDoubleTapToZoom(scrollViewRef, scaled, SCREEN);
 
-  const [translate, scale] = getImageTransform(imageDimensions, SCREEN);
+  const [, scale] = getImageTransform(imageDimensions, SCREEN);
+  const fitted =
+    imageDimensions && scale
+      ? {
+          width: imageDimensions.width * scale,
+          height: imageDimensions.height * scale,
+        }
+      : SCREEN;
+  const translate = imageDimensions
+    ? getImageTranslate(imageDimensions, fitted)
+    : { x: 0, y: 0 };
+  const contentContainerStyle = useMemo(
+    () => ({ width: fitted.width, height: fitted.height }),
+    [fitted.width, fitted.height]
+  );
+  const restOffsetY = -Math.max(SCREEN_HEIGHT - fitted.height, 0) / 2;
   const lastScaled = useRef(false);
   const scrollValueY = new Animated.Value(0);
   const scaleValue = new Animated.Value(scale || 1);
@@ -119,7 +138,9 @@ const ImageItem = ({
       return;
     }
 
-    scrollValueY.setValue(nativeEvent?.contentOffset?.y ?? 0);
+    const offsetY = nativeEvent?.contentOffset?.y ?? 0;
+
+    scrollValueY.setValue(offsetY - restOffsetY);
   };
 
   const onLongPressHandler = useCallback(
@@ -138,7 +159,8 @@ const ImageItem = ({
         showsHorizontalScrollIndicator={false}
         showsVerticalScrollIndicator={false}
         maximumZoomScale={maxScale}
-        contentContainerStyle={styles.imageScrollContainer}
+        contentContainerStyle={contentContainerStyle}
+        centerContent
         scrollEnabled={swipeToCloseEnabled}
         onScrollEndDrag={onScrollEndDrag}
         scrollEventThrottle={1}
@@ -164,9 +186,6 @@ const ImageItem = ({
 const styles = StyleSheet.create({
   listItem: {
     width: SCREEN_WIDTH,
-    height: SCREEN_HEIGHT,
-  },
-  imageScrollContainer: {
     height: SCREEN_HEIGHT,
   },
 });
