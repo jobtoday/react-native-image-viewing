@@ -1666,12 +1666,23 @@ __metadata:
     "@types/react": "npm:19.3.0"
     react: "npm:19.3.1"
     react-native: "npm:0.88.1"
+    react-native-safe-area-context: "npm:~5.11.1"
     typescript: "npm:7.0.2"
   peerDependencies:
     react: ">=18.0.0"
     react-native: ">=0.76.0"
   languageName: unknown
   linkType: soft
+
+"react-native-safe-area-context@npm:~5.11.1":
+  version: 5.11.1
+  resolution: "react-native-safe-area-context@npm:5.11.1"
+  peerDependencies:
+    react: "*"
+    react-native: "*"
+  checksum: 10c0/f44fc57567ab47ac257aa1344ffca4aa001ba91db9542209bb36447eaa9694df6da41cd2b389786272cfa90dbb2a6aa83a969c5e3175e77e4125f3cadce90ec2
+  languageName: node
+  linkType: hard
 
 "react-native@npm:0.88.1":
   version: 0.88.1

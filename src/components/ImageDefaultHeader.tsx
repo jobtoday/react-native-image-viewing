@@ -6,10 +6,10 @@
  *
  */
 
-import React from "react";
+import React, { useContext } from "react";
 import {
-  Dimensions,
   Platform,
+  StatusBar,
   Text,
   TouchableOpacity,
   StyleSheet,
@@ -20,39 +20,52 @@ type Props = {
   onRequestClose: () => void;
 };
 
+type SafeArea = typeof import("react-native-safe-area-context");
+
 const HIT_SLOP = { top: 16, left: 16, bottom: 16, right: 16 };
 
-const NOTCH_HEIGHTS = [780, 812, 844, 896, 926];
+const IOS_TOP_INSET = 47;
 
-const getTopInset = () => {
-  if (Platform.OS !== "ios") {
-    return 0;
+let safeArea: SafeArea | undefined;
+
+try {
+  safeArea = require("react-native-safe-area-context");
+} catch {
+  safeArea = undefined;
+}
+
+const fallbackInset =
+  Platform.OS === "ios" ? IOS_TOP_INSET : (StatusBar.currentHeight ?? 0);
+
+const useTopInset = () => {
+  if (!safeArea) {
+    return fallbackInset;
   }
 
-  if (Platform.isPad) {
-    return 24;
-  }
+  const insets = useContext(safeArea.SafeAreaInsetsContext);
 
-  const { height } = Dimensions.get("window");
-
-  if (NOTCH_HEIGHTS.includes(height)) {
-    return 47;
-  }
-
-  return height >= 852 ? 59 : 20;
+  return (
+    insets?.top ??
+    safeArea.initialWindowMetrics?.insets.top ??
+    fallbackInset
+  );
 };
 
-const ImageDefaultHeader = ({ onRequestClose }: Props) => (
-  <View style={[styles.root, { paddingTop: getTopInset() }]}>
-    <TouchableOpacity
-      style={styles.closeButton}
-      onPress={onRequestClose}
-      hitSlop={HIT_SLOP}
-    >
-      <Text style={styles.closeText}>✕</Text>
-    </TouchableOpacity>
-  </View>
-);
+const ImageDefaultHeader = ({ onRequestClose }: Props) => {
+  const top = useTopInset();
+
+  return (
+    <View style={[styles.root, { paddingTop: top }]}>
+      <TouchableOpacity
+        style={styles.closeButton}
+        onPress={onRequestClose}
+        hitSlop={HIT_SLOP}
+      >
+        <Text style={styles.closeText}>✕</Text>
+      </TouchableOpacity>
+    </View>
+  );
+};
 
 const styles = StyleSheet.create({
   root: {

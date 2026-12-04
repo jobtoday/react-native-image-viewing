@@ -22,7 +22,13 @@
   },
   "peerDependencies": {
     "react": ">=18.0.0",
-    "react-native": ">=0.76.0"
+    "react-native": ">=0.76.0",
+    "react-native-safe-area-context": ">=4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react-native-safe-area-context": {
+      "optional": true
+    }
   },
   "files": [
     "dist",
@@ -39,6 +45,7 @@
     "@types/react": "19.3.0",
     "react": "19.3.1",
     "react-native": "0.88.1",
+    "react-native-safe-area-context": "~5.11.1",
     "typescript": "7.0.2"
   },
   "packageManager": "yarn@4.17.1"
