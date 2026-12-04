@@ -75,8 +75,11 @@ export default function App() {
         : { uri: image.original as string },
     ),
   );
-  const onLongPress = (image: any) => {
-    Alert.alert("Long Pressed", image.uri);
+  const onLongPress = (image: ImageSource) => {
+    Alert.alert(
+      "Long Pressed",
+      typeof image === "number" ? `${image}` : image.uri,
+    );
   };
 
   return (

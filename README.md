@@ -95,7 +95,7 @@ const [visible, setIsVisible] = useState(false);
 - Android: swipe down to close
 - iOS: bars hide again after pinch
 - iOS: zoomed image is bounded to its edges
-- Double tap zooms to the tapped point
+- iOS: double tap zooms to the tapped point
 - Image index resets when the viewer reopens (#238)
 - Default header no longer uses the deprecated `SafeAreaView`
 
