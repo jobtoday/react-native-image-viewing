@@ -90,7 +90,7 @@ function ImageViewing({
       imageList?.current?.setNativeProps({ scrollEnabled: !isScaled });
       toggleBarsVisible(!isScaled);
     },
-    [imageList]
+    [imageList, toggleBarsVisible]
   );
 
   if (!visible) {

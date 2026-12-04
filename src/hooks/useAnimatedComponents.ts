@@ -6,6 +6,7 @@
  *
  */
 
+import { useCallback, useMemo, useRef } from "react";
 import { Animated } from "react-native";
 
 const INITIAL_POSITION = { x: 0, y: 0 };
@@ -15,10 +16,14 @@ const ANIMATION_CONFIG = {
 };
 
 const useAnimatedComponents = () => {
-  const headerTranslate = new Animated.ValueXY(INITIAL_POSITION);
-  const footerTranslate = new Animated.ValueXY(INITIAL_POSITION);
+  const headerTranslate = useRef(
+    new Animated.ValueXY(INITIAL_POSITION)
+  ).current;
+  const footerTranslate = useRef(
+    new Animated.ValueXY(INITIAL_POSITION)
+  ).current;
 
-  const toggleVisible = (isVisible: boolean) => {
+  const toggleVisible = useCallback((isVisible: boolean) => {
     if (isVisible) {
       Animated.parallel([
         Animated.timing(headerTranslate.y, { ...ANIMATION_CONFIG, toValue: 0 }),
@@ -36,10 +41,16 @@ const useAnimatedComponents = () => {
         }),
       ]).start();
     }
-  };
+  }, []);
 
-  const headerTransform = headerTranslate.getTranslateTransform();
-  const footerTransform = footerTranslate.getTranslateTransform();
+  const headerTransform = useMemo(
+    () => headerTranslate.getTranslateTransform(),
+    []
+  );
+  const footerTransform = useMemo(
+    () => footerTranslate.getTranslateTransform(),
+    []
+  );
 
   return [headerTransform, footerTransform, toggleVisible] as const;
 };
