@@ -60,6 +60,7 @@ const ImageItem = ({
   const handleDoubleTap = useDoubleTapToZoom(scrollViewRef, scaled, SCREEN);
 
   const [translate, scale] = getImageTransform(imageDimensions, SCREEN);
+  const lastScaled = useRef(false);
   const scrollValueY = new Animated.Value(0);
   const scaleValue = new Animated.Value(scale || 1);
   const translateValue = new Animated.ValueXY(translate);
@@ -76,13 +77,27 @@ const ImageItem = ({
   );
   const imageStylesWithOpacity = { ...imagesStyles, opacity: imageOpacity };
 
+  const syncZoom = useCallback(
+    (zoomScale?: number) => {
+      const isScaled = (zoomScale ?? 0) > 1;
+
+      if (lastScaled.current === isScaled) {
+        return;
+      }
+
+      lastScaled.current = isScaled;
+      onZoom(isScaled);
+      setScaled(isScaled);
+    },
+    [onZoom]
+  );
+
   const onScrollEndDrag = useCallback(
     ({ nativeEvent }: NativeSyntheticEvent<NativeScrollEvent>) => {
       const velocityY = nativeEvent?.velocity?.y ?? 0;
       const scaled = (nativeEvent?.zoomScale ?? 0) > 1;
 
-      onZoom(scaled);
-      setScaled(scaled);
+      syncZoom(nativeEvent?.zoomScale);
 
       if (
         !scaled &&
@@ -92,19 +107,19 @@ const ImageItem = ({
         onRequestClose();
       }
     },
-    [scaled]
+    [syncZoom]
   );
 
   const onScroll = ({
     nativeEvent,
   }: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const offsetY = nativeEvent?.contentOffset?.y ?? 0;
+    syncZoom(nativeEvent?.zoomScale);
 
-    if ((nativeEvent?.zoomScale ?? 0) > 1) {
+    if (!swipeToCloseEnabled || (nativeEvent?.zoomScale ?? 0) > 1) {
       return;
     }
 
-    scrollValueY.setValue(offsetY);
+    scrollValueY.setValue(nativeEvent?.contentOffset?.y ?? 0);
   };
 
   const onLongPressHandler = useCallback(
@@ -127,9 +142,7 @@ const ImageItem = ({
         scrollEnabled={swipeToCloseEnabled}
         onScrollEndDrag={onScrollEndDrag}
         scrollEventThrottle={1}
-        {...(swipeToCloseEnabled && {
-          onScroll,
-        })}
+        onScroll={onScroll}
       >
         {(!loaded || !imageDimensions) && <ImageLoading />}
         <TouchableWithoutFeedback
