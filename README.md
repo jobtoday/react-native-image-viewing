@@ -29,6 +29,12 @@ or
 npm install --save react-native-image-viewing
 ```
 
+### Requirements
+
+- React >= 18
+- React Native >= 0.76
+- Optional: [react-native-safe-area-context](https://github.com/AppAndFlow/react-native-safe-area-context) >= 4.0.0. When it is installed, the default header takes its top inset from it. Without it the header falls back to the status bar height on Android and a fixed inset on iOS.
+
 ## Usage
 
 ```jsx
@@ -79,6 +85,19 @@ const [visible, setIsVisible] = useState(false);
 | `FooterComponent`        | Footer component, gets current `imageIndex` as a prop                                               | component, function                                         | false    |
 
 - type ImageSource = ImageURISource | ImageRequireSource
+
+## Changelog
+
+### 0.3.0
+
+- Toolchain upgrade: React 19, React Native 0.88, TypeScript 7
+- New architecture support
+- Android: swipe down to close
+- iOS: bars hide again after pinch
+- iOS: zoomed image is bounded to its edges
+- iOS: double tap zooms to the tapped point
+- Image index resets when the viewer reopens (#238)
+- Default header no longer uses the deprecated `SafeAreaView`
 
 ## Contributing
 

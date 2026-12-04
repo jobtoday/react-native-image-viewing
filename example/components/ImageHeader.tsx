@@ -9,27 +9,33 @@
 import React from "react";
 import {
   StyleSheet,
-  SafeAreaView,
   View,
   Text,
   TouchableOpacity
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 type Props = {
   title?: string;
   onRequestClose: () => void;
+  testID?: string;
 };
 
 const HIT_SLOP = { top: 16, left: 16, bottom: 16, right: 16 };
 
-const ImageHeader = ({ title, onRequestClose }: Props) => (
+const ImageHeader = ({ title, onRequestClose, testID }: Props) => (
   <SafeAreaView style={styles.root}>
     <View style={styles.container}>
       <View style={styles.space} />
-      {title && <Text style={styles.text}>{title}</Text>}
+      {title && (
+        <Text style={styles.text} testID={`${testID}.title`}>
+          {title}
+        </Text>
+      )}
       <TouchableOpacity
         style={styles.closeButton}
         onPress={onRequestClose}
+        testID={`${testID}.close`}
         hitSlop={HIT_SLOP}
       >
         <Text style={styles.closeText}>✕</Text>

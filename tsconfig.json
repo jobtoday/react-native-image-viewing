@@ -2,12 +2,14 @@
   "compilerOptions": {
     "lib": ["esnext"],
     "target": "es2019",
-    "jsx": "react-native",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
     "strict": true,
     "esModuleInterop": true,
-    "moduleResolution": "node",
     "declaration": true,
     "outDir": "dist/",
+    "rootDir": "src/",
     "types": ["react", "react-native"],
     "skipLibCheck": true
   },
