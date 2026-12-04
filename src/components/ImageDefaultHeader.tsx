@@ -7,7 +7,14 @@
  */
 
 import React from "react";
-import { SafeAreaView, Text, TouchableOpacity, StyleSheet } from "react-native";
+import {
+  Dimensions,
+  Platform,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  View,
+} from "react-native";
 
 type Props = {
   onRequestClose: () => void;
@@ -15,8 +22,28 @@ type Props = {
 
 const HIT_SLOP = { top: 16, left: 16, bottom: 16, right: 16 };
 
+const NOTCH_HEIGHTS = [780, 812, 844, 896, 926];
+
+const getTopInset = () => {
+  if (Platform.OS !== "ios") {
+    return 0;
+  }
+
+  if (Platform.isPad) {
+    return 24;
+  }
+
+  const { height } = Dimensions.get("window");
+
+  if (NOTCH_HEIGHTS.includes(height)) {
+    return 47;
+  }
+
+  return height >= 852 ? 59 : 20;
+};
+
 const ImageDefaultHeader = ({ onRequestClose }: Props) => (
-  <SafeAreaView style={styles.root}>
+  <View style={[styles.root, { paddingTop: getTopInset() }]}>
     <TouchableOpacity
       style={styles.closeButton}
       onPress={onRequestClose}
@@ -24,7 +51,7 @@ const ImageDefaultHeader = ({ onRequestClose }: Props) => (
     >
       <Text style={styles.closeText}>✕</Text>
     </TouchableOpacity>
-  </SafeAreaView>
+  </View>
 );
 
 const styles = StyleSheet.create({
