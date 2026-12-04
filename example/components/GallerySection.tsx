@@ -33,8 +33,13 @@ const GallerySection = ({
   swipeToCloseEnabled,
   doubleTapToZoomEnabled,
 }: Props) => {
-  const [index, setIndex] = useState<number | null>(null);
-  const onRequestClose = () => setIndex(null);
+  const [index, setIndex] = useState(0);
+  const [isOpen, setIsOpen] = useState(false);
+  const onRequestClose = () => setIsOpen(false);
+  const onPress = (imageIndex: number) => {
+    setIndex(imageIndex);
+    setIsOpen(true);
+  };
   const images = items.map((item) =>
     typeof item.original === "number"
       ? item.original
@@ -48,14 +53,14 @@ const GallerySection = ({
       <ImageList
         id={id}
         images={items.map((item) => item.thumbnail)}
-        onPress={setIndex}
+        onPress={onPress}
       />
-      {(mounted || index !== null) && (
+      {(mounted || isOpen) && (
         <ImageViewing
           images={images}
-          imageIndex={index ?? 0}
+          imageIndex={index}
           presentationStyle="overFullScreen"
-          visible={index !== null}
+          visible={isOpen}
           onRequestClose={onRequestClose}
           swipeToCloseEnabled={swipeToCloseEnabled}
           doubleTapToZoomEnabled={doubleTapToZoomEnabled}
