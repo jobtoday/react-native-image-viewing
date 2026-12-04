@@ -6,7 +6,7 @@
  *
  */
 
-import { useCallback, useMemo, useRef } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef } from "react";
 import { Animated } from "react-native";
 
 const INITIAL_POSITION = { x: 0, y: 0 };
@@ -15,13 +15,20 @@ const ANIMATION_CONFIG = {
   useNativeDriver: true,
 };
 
-const useAnimatedComponents = () => {
+const useAnimatedComponents = (visible: boolean) => {
   const headerTranslate = useRef(
     new Animated.ValueXY(INITIAL_POSITION)
   ).current;
   const footerTranslate = useRef(
     new Animated.ValueXY(INITIAL_POSITION)
   ).current;
+
+  useLayoutEffect(() => {
+    if (visible) {
+      headerTranslate.setValue(INITIAL_POSITION);
+      footerTranslate.setValue(INITIAL_POSITION);
+    }
+  }, [visible]);
 
   const toggleVisible = useCallback((isVisible: boolean) => {
     if (isVisible) {

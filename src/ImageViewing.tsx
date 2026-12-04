@@ -76,7 +76,7 @@ function ImageViewing({
     visible
   );
   const [headerTransform, footerTransform, toggleBarsVisible] =
-    useAnimatedComponents();
+    useAnimatedComponents(visible);
 
   useEffect(() => {
     if (onImageIndexChange) {
