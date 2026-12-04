@@ -9,11 +9,11 @@
 import React from "react";
 import {
   StyleSheet,
-  SafeAreaView,
   View,
   Text,
   TouchableOpacity
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 type Props = {
   title?: string;

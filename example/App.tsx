@@ -10,12 +10,12 @@ import React, { useState } from "react";
 import {
   Alert,
   Platform,
-  SafeAreaView,
   StatusBar,
   StyleSheet,
   Text,
   View,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import get from "lodash/get";
 import memoize from "lodash/memoize";
 
@@ -31,26 +31,32 @@ import { food } from "./data/food";
 
 import { ImageSource } from "../src/@types";
 
+type Item = {
+  title?: string;
+  thumbnail: string;
+  original: string | number;
+};
+
 export default function App() {
   const [currentImageIndex, setImageIndex] = useState(0);
-  const [images, setImages] = useState(architecture);
+  const [images, setImages] = useState<Item[]>(architecture);
   const [isVisible, setIsVisible] = useState(false);
 
-  const onSelect = (images, index) => {
+  const onSelect = (images: Item[], index: number) => {
     setImageIndex(index);
     setImages(images);
     setIsVisible(true);
   };
 
   const onRequestClose = () => setIsVisible(false);
-  const getImageSource = memoize((images): ImageSource[] =>
+  const getImageSource = memoize((images: Item[]): ImageSource[] =>
     images.map((image) =>
       typeof image.original === "number"
         ? image.original
         : { uri: image.original as string }
     )
   );
-  const onLongPress = (image) => {
+  const onLongPress = (image: any) => {
     Alert.alert("Long Pressed", image.uri);
   };
 
