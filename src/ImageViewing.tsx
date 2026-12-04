@@ -70,7 +70,11 @@ function ImageViewing({
 }: Props) {
   const imageList = useRef<VirtualizedListInstance>(null);
   const [opacity, onRequestCloseEnhanced] = useRequestClose(onRequestClose);
-  const [currentImageIndex, onScroll] = useImageIndexChange(imageIndex, SCREEN);
+  const [currentImageIndex, onScroll] = useImageIndexChange(
+    imageIndex,
+    SCREEN,
+    visible
+  );
   const [headerTransform, footerTransform, toggleBarsVisible] =
     useAnimatedComponents();
 
