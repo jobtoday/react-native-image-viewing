@@ -61,8 +61,6 @@ const ImageItem = ({
   const [loaded, setLoaded] = useState(false);
   const [scaled, setScaled] = useState(false);
   const imageDimensions = useImageDimensions(imageSrc);
-  const handleDoubleTap = useDoubleTapToZoom(scrollViewRef, scaled, SCREEN);
-
   const [, scale] = getImageTransform(imageDimensions, SCREEN);
   const fitted =
     imageDimensions && scale
@@ -79,6 +77,12 @@ const ImageItem = ({
     [fitted.width, fitted.height]
   );
   const restOffsetY = -Math.max(SCREEN_HEIGHT - fitted.height, 0) / 2;
+  const handleDoubleTap = useDoubleTapToZoom(
+    scrollViewRef,
+    scaled,
+    SCREEN,
+    fitted
+  );
   const lastScaled = useRef(false);
   const scrollValueY = new Animated.Value(0);
   const scaleValue = new Animated.Value(scale || 1);

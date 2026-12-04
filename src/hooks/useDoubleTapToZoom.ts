@@ -16,6 +16,9 @@ import {
 import { Dimensions } from "../@types";
 
 const DOUBLE_TAP_DELAY = 300;
+const clamp = (value: number, min: number, max: number) =>
+  Math.min(Math.max(value, min), max);
+
 let lastTapTS: number | null = null;
 
 /**
@@ -25,7 +28,8 @@ let lastTapTS: number | null = null;
 function useDoubleTapToZoom(
   scrollViewRef: React.RefObject<ScrollViewInstance | null>,
   scaled: boolean,
-  screen: Dimensions
+  screen: Dimensions,
+  content: Dimensions = screen
 ) {
   const handleDoubleTap = useCallback(
     (event: NativeSyntheticEvent<NativeTouchEvent>) => {
@@ -36,16 +40,26 @@ function useDoubleTapToZoom(
         const { pageX, pageY } = event.nativeEvent;
         let targetX = 0;
         let targetY = 0;
-        let targetWidth = screen.width;
-        let targetHeight = screen.height;
+        let targetWidth = content.width;
+        let targetHeight = content.height;
 
         // Zooming in
-        // TODO: Add more precise calculation of targetX, targetY based on touch
         if (!scaled) {
-          targetX = pageX / 2;
-          targetY = pageY / 2;
-          targetWidth = screen.width / 2;
-          targetHeight = screen.height / 2;
+          const contentX = clamp(
+            pageX - Math.max(screen.width - content.width, 0) / 2,
+            0,
+            content.width
+          );
+          const contentY = clamp(
+            pageY - Math.max(screen.height - content.height, 0) / 2,
+            0,
+            content.height
+          );
+
+          targetWidth = content.width / 2;
+          targetHeight = content.height / 2;
+          targetX = clamp(contentX - targetWidth / 2, 0, targetWidth);
+          targetY = clamp(contentY - targetHeight / 2, 0, targetHeight);
         }
 
         // @ts-ignore
@@ -60,7 +74,7 @@ function useDoubleTapToZoom(
         lastTapTS = nowTS;
       }
     },
-    [scaled]
+    [scaled, screen.width, screen.height, content.width, content.height]
   );
 
   return handleDoubleTap;
