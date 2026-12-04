@@ -53,7 +53,7 @@ const usePanResponder = ({
   [GestureResponderHandlers, Animated.Value, Animated.ValueXY]
 > => {
   let numberInitialTouches = 1;
-  let initialTouches: NativeTouchEvent[] = [];
+  let initialTouches: readonly NativeTouchEvent[] = [];
   let currentScale = initialScale;
   let currentTranslate = initialTranslate;
   let tmpScale = 0;

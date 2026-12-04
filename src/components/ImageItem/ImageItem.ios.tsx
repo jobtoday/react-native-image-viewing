@@ -12,6 +12,7 @@ import {
   Animated,
   Dimensions,
   ScrollView,
+  ScrollViewInstance,
   StyleSheet,
   View,
   NativeScrollEvent,
@@ -52,7 +53,7 @@ const ImageItem = ({
   swipeToCloseEnabled = true,
   doubleTapToZoomEnabled = true,
 }: Props) => {
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef = useRef<ScrollViewInstance>(null);
   const [loaded, setLoaded] = useState(false);
   const [scaled, setScaled] = useState(false);
   const imageDimensions = useImageDimensions(imageSrc);
@@ -78,7 +79,7 @@ const ImageItem = ({
   const onScrollEndDrag = useCallback(
     ({ nativeEvent }: NativeSyntheticEvent<NativeScrollEvent>) => {
       const velocityY = nativeEvent?.velocity?.y ?? 0;
-      const scaled = nativeEvent?.zoomScale > 1;
+      const scaled = (nativeEvent?.zoomScale ?? 0) > 1;
 
       onZoom(scaled);
       setScaled(scaled);
@@ -99,7 +100,7 @@ const ImageItem = ({
   }: NativeSyntheticEvent<NativeScrollEvent>) => {
     const offsetY = nativeEvent?.contentOffset?.y ?? 0;
 
-    if (nativeEvent?.zoomScale > 1) {
+    if ((nativeEvent?.zoomScale ?? 0) > 1) {
       return;
     }
 

@@ -8,7 +8,7 @@
 
 import React, { useCallback } from "react";
 import {
-  ScrollView,
+  ScrollViewInstance,
   NativeTouchEvent,
   NativeSyntheticEvent,
 } from "react-native";
@@ -23,7 +23,7 @@ let lastTapTS: number | null = null;
  * Same functionality for Android implemented inside usePanResponder hook.
  */
 function useDoubleTapToZoom(
-  scrollViewRef: React.RefObject<ScrollView>,
+  scrollViewRef: React.RefObject<ScrollViewInstance | null>,
   scaled: boolean,
   screen: Dimensions
 ) {
