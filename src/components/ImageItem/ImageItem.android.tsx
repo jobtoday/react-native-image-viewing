@@ -30,6 +30,7 @@ const SWIPE_CLOSE_VELOCITY = 1.75;
 const SCREEN = Dimensions.get("window");
 const SCREEN_WIDTH = SCREEN.width;
 const SCREEN_HEIGHT = SCREEN.height;
+const INITIAL_OFFSET = { x: 0, y: SCREEN_HEIGHT };
 
 type Props = {
   imageSrc: ImageSource;
@@ -97,12 +98,12 @@ const ImageItem = ({
     nativeEvent,
   }: NativeSyntheticEvent<NativeScrollEvent>) => {
     const velocityY = nativeEvent?.velocity?.y ?? 0;
-    const offsetY = nativeEvent?.contentOffset?.y ?? 0;
+    const offsetY = (nativeEvent?.contentOffset?.y ?? 0) - SCREEN_HEIGHT;
 
     if (
       (Math.abs(velocityY) > SWIPE_CLOSE_VELOCITY &&
-        offsetY > SWIPE_CLOSE_OFFSET) ||
-      offsetY > SCREEN_HEIGHT / 2
+        Math.abs(offsetY) > SWIPE_CLOSE_OFFSET) ||
+      Math.abs(offsetY) > SCREEN_HEIGHT / 2
     ) {
       onRequestClose();
     }
@@ -111,7 +112,7 @@ const ImageItem = ({
   const onScroll = ({
     nativeEvent,
   }: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const offsetY = nativeEvent?.contentOffset?.y ?? 0;
+    const offsetY = (nativeEvent?.contentOffset?.y ?? 0) - SCREEN_HEIGHT;
 
     scrollValueY.setValue(offsetY);
   };
@@ -125,6 +126,7 @@ const ImageItem = ({
       showsHorizontalScrollIndicator={false}
       showsVerticalScrollIndicator={false}
       contentContainerStyle={styles.imageScrollContainer}
+      contentOffset={INITIAL_OFFSET}
       scrollEnabled={swipeToCloseEnabled}
       {...(swipeToCloseEnabled && {
         onScroll,
@@ -148,7 +150,8 @@ const styles = StyleSheet.create({
     height: SCREEN_HEIGHT,
   },
   imageScrollContainer: {
-    height: SCREEN_HEIGHT * 2,
+    height: SCREEN_HEIGHT * 3,
+    paddingTop: SCREEN_HEIGHT,
   },
 });
 
