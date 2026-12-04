@@ -130,7 +130,7 @@ const ImageItem = ({
         onRequestClose();
       }
     },
-    [syncZoom]
+    [syncZoom, swipeToCloseEnabled, onRequestClose]
   );
 
   const onScroll = ({
