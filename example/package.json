@@ -1,26 +1,23 @@
 {
-  "main": "node_modules/expo/AppEntry.js",
+  "name": "react-native-image-viewing-example",
+  "main": "index.js",
   "scripts": {
     "start": "expo start",
     "android": "expo start --android",
-    "ios": "expo start --ios",
-    "web": "expo start --web",
-    "eject": "expo eject"
+    "ios": "expo start --ios"
   },
   "dependencies": {
-    "expo": "^44.0.0",
-    "expo-updates": "~0.11.6",
-    "react": "17.0.1",
-    "react-dom": "17.0.1",
-    "react-native": "https://github.com/expo/react-native/archive/sdk-44.0.0.tar.gz",
-    "react-native-web": "0.17.1"
+    "expo": "~58.1.1",
+    "expo-splash-screen": "~58.0.15",
+    "lodash": "^4.17.21",
+    "react": "19.3.0",
+    "react-native": "0.88.1",
+    "react-native-safe-area-context": "~5.11.1"
   },
   "devDependencies": {
-    "@expo/ngrok": "^4.1.0",
-    "@types/react": "~17.0.21",
-    "@types/react-native": "~0.64.12",
-    "babel-preset-expo": "9.0.2",
-    "typescript": "~4.3.5"
+    "@types/lodash": "*",
+    "@types/react": "*",
+    "typescript": "~6.0.3"
   },
   "private": true
 }

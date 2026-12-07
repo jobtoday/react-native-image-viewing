@@ -13,12 +13,13 @@ type Props = {
   images: string[];
   onPress: (index: number) => void;
   shift?: number;
+  id: string;
 };
 
 const IMAGE_WIDTH = 120;
 const IMAGE_HEIGH = 120;
 
-const ImageList = ({ images, shift = 0, onPress }: Props) => (
+const ImageList = ({ images, shift = 0, onPress, id }: Props) => (
   <ScrollView
     horizontal
     style={styles.root}
@@ -30,6 +31,7 @@ const ImageList = ({ images, shift = 0, onPress }: Props) => (
         style={styles.button}
         key={`${imageUrl}_${index}`}
         activeOpacity={0.8}
+        testID={`example.${id}.photo.${index + 1}`}
         onPress={() => onPress(index)}
       >
         <Image source={{ uri: imageUrl }} style={styles.image} />

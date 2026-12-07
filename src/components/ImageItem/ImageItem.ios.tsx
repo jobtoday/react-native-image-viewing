@@ -6,12 +6,13 @@
  *
  */
 
-import React, { useCallback, useRef, useState } from "react";
+import React, { useCallback, useMemo, useRef, useState } from "react";
 
 import {
   Animated,
   Dimensions,
   ScrollView,
+  ScrollViewInstance,
   StyleSheet,
   View,
   NativeScrollEvent,
@@ -23,7 +24,11 @@ import {
 import useDoubleTapToZoom from "../../hooks/useDoubleTapToZoom";
 import useImageDimensions from "../../hooks/useImageDimensions";
 
-import { getImageStyles, getImageTransform } from "../../utils";
+import {
+  getImageStyles,
+  getImageTransform,
+  getImageTranslate,
+} from "../../utils";
 import { ImageSource } from "../../@types";
 import { ImageLoading } from "./ImageLoading";
 
@@ -52,13 +57,33 @@ const ImageItem = ({
   swipeToCloseEnabled = true,
   doubleTapToZoomEnabled = true,
 }: Props) => {
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef = useRef<ScrollViewInstance>(null);
   const [loaded, setLoaded] = useState(false);
   const [scaled, setScaled] = useState(false);
   const imageDimensions = useImageDimensions(imageSrc);
-  const handleDoubleTap = useDoubleTapToZoom(scrollViewRef, scaled, SCREEN);
-
-  const [translate, scale] = getImageTransform(imageDimensions, SCREEN);
+  const [, scale] = getImageTransform(imageDimensions, SCREEN);
+  const fitted =
+    imageDimensions && scale
+      ? {
+          width: imageDimensions.width * scale,
+          height: imageDimensions.height * scale,
+        }
+      : SCREEN;
+  const translate = imageDimensions
+    ? getImageTranslate(imageDimensions, fitted)
+    : { x: 0, y: 0 };
+  const contentContainerStyle = useMemo(
+    () => ({ width: fitted.width, height: fitted.height }),
+    [fitted.width, fitted.height]
+  );
+  const restOffsetY = -Math.max(SCREEN_HEIGHT - fitted.height, 0) / 2;
+  const handleDoubleTap = useDoubleTapToZoom(
+    scrollViewRef,
+    scaled,
+    SCREEN,
+    fitted
+  );
+  const lastScaled = useRef(false);
   const scrollValueY = new Animated.Value(0);
   const scaleValue = new Animated.Value(scale || 1);
   const translateValue = new Animated.ValueXY(translate);
@@ -75,13 +100,27 @@ const ImageItem = ({
   );
   const imageStylesWithOpacity = { ...imagesStyles, opacity: imageOpacity };
 
+  const syncZoom = useCallback(
+    (zoomScale?: number) => {
+      const isScaled = (zoomScale ?? 0) > 1;
+
+      if (lastScaled.current === isScaled) {
+        return;
+      }
+
+      lastScaled.current = isScaled;
+      onZoom(isScaled);
+      setScaled(isScaled);
+    },
+    [onZoom]
+  );
+
   const onScrollEndDrag = useCallback(
     ({ nativeEvent }: NativeSyntheticEvent<NativeScrollEvent>) => {
       const velocityY = nativeEvent?.velocity?.y ?? 0;
-      const scaled = nativeEvent?.zoomScale > 1;
+      const scaled = (nativeEvent?.zoomScale ?? 0) > 1;
 
-      onZoom(scaled);
-      setScaled(scaled);
+      syncZoom(nativeEvent?.zoomScale);
 
       if (
         !scaled &&
@@ -91,19 +130,21 @@ const ImageItem = ({
         onRequestClose();
       }
     },
-    [scaled]
+    [syncZoom, swipeToCloseEnabled, onRequestClose]
   );
 
   const onScroll = ({
     nativeEvent,
   }: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const offsetY = nativeEvent?.contentOffset?.y ?? 0;
+    syncZoom(nativeEvent?.zoomScale);
 
-    if (nativeEvent?.zoomScale > 1) {
+    if (!swipeToCloseEnabled || (nativeEvent?.zoomScale ?? 0) > 1) {
       return;
     }
 
-    scrollValueY.setValue(offsetY);
+    const offsetY = nativeEvent?.contentOffset?.y ?? 0;
+
+    scrollValueY.setValue(offsetY - restOffsetY);
   };
 
   const onLongPressHandler = useCallback(
@@ -122,15 +163,13 @@ const ImageItem = ({
         showsHorizontalScrollIndicator={false}
         showsVerticalScrollIndicator={false}
         maximumZoomScale={maxScale}
-        contentContainerStyle={styles.imageScrollContainer}
+        contentContainerStyle={contentContainerStyle}
+        centerContent
         scrollEnabled={swipeToCloseEnabled}
         onScrollEndDrag={onScrollEndDrag}
         scrollEventThrottle={1}
-        {...(swipeToCloseEnabled && {
-          onScroll,
-        })}
+        onScroll={onScroll}
       >
-        {(!loaded || !imageDimensions) && <ImageLoading />}
         <TouchableWithoutFeedback
           onPress={doubleTapToZoomEnabled ? handleDoubleTap : undefined}
           onLongPress={onLongPressHandler}
@@ -143,16 +182,23 @@ const ImageItem = ({
           />
         </TouchableWithoutFeedback>
       </ScrollView>
+      {(!loaded || !imageDimensions) && (
+        <View style={styles.loading} pointerEvents="none">
+          <ImageLoading />
+        </View>
+      )}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
+  loading: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+  },
   listItem: {
     width: SCREEN_WIDTH,
-    height: SCREEN_HEIGHT,
-  },
-  imageScrollContainer: {
     height: SCREEN_HEIGHT,
   },
 });

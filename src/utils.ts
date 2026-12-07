@@ -74,7 +74,12 @@ export const getImageStyles = (
     return { width: 0, height: 0 };
   }
 
-  const transform = translate.getTranslateTransform();
+  const transform: (
+    | { translateX: Animated.Value }
+    | { translateY: Animated.Value }
+    | { scale: Animated.Value }
+    | { perspective: Animated.Value }
+  )[] = translate.getTranslateTransform();
 
   if (scale) {
     transform.push({ scale }, { perspective: new Animated.Value(1000) });
@@ -165,7 +170,7 @@ export const createPanResponder = ({
   });
 
 export const getDistanceBetweenTouches = (
-  touches: NativeTouchEvent[]
+  touches: readonly NativeTouchEvent[]
 ): number => {
   const [a, b] = touches;
 

@@ -6,13 +6,28 @@
  *
  */
 
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { NativeSyntheticEvent, NativeScrollEvent } from "react-native";
 
 import { Dimensions } from "../@types";
 
-const useImageIndexChange = (imageIndex: number, screen: Dimensions) => {
+const useImageIndexChange = (
+  imageIndex: number,
+  screen: Dimensions,
+  visible: boolean
+) => {
   const [currentImageIndex, setImageIndex] = useState(imageIndex);
+
+  const wasVisible = useRef(visible);
+
+  useLayoutEffect(() => {
+    if (visible && !wasVisible.current) {
+      setImageIndex(imageIndex);
+    }
+
+    wasVisible.current = visible;
+  }, [visible]);
+
   const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const {
       nativeEvent: {

@@ -25,7 +25,7 @@ const useImageDimensions = (image: ImageSource): Dimensions | null => {
         let imageDimensions = imageDimensionsCache.get(cacheKey);
 
         if (!imageDimensions) {
-          const { width, height } = Image.resolveAssetSource(image);
+          const { width, height } = Image.resolveAssetSource(image)!;
           imageDimensions = { width, height };
           imageDimensionsCache.set(cacheKey, imageDimensions);
         }
@@ -48,8 +48,8 @@ const useImageDimensions = (image: ImageSource): Dimensions | null => {
         } else {
           // @ts-ignore
           Image.getSizeWithHeaders(
-            source.uri,
-            source.headers,
+            source.uri as string,
+            source.headers as { [key: string]: string },
             (width: number, height: number) => {
               imageDimensionsCache.set(cacheKey, { width, height });
               resolve({ width, height });
