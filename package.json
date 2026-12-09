@@ -17,6 +17,7 @@
     "image-viewer"
   ],
   "scripts": {
+    "prepare": "yarn build",
     "build": "tsc",
     "prepack": "rm -rf dist && yarn build",
     "postversion": "yarn build"
