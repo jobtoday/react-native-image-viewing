@@ -34,6 +34,7 @@ const INITIAL_OFFSET = { x: 0, y: SCREEN_HEIGHT };
 
 type Props = {
   imageSrc: ImageSource;
+  maxScale: number;
   onRequestClose: () => void;
   onZoom: (isZoomed: boolean) => void;
   onLongPress: (image: ImageSource) => void;
@@ -44,6 +45,7 @@ type Props = {
 
 const ImageItem = ({
   imageSrc,
+  maxScale,
   onZoom,
   onRequestClose,
   onLongPress,
@@ -121,6 +123,7 @@ const ImageItem = ({
     <ScrollView
       ref={imageContainer}
       style={styles.listItem}
+      maximumZoomScale={maxScale}
       pagingEnabled
       nestedScrollEnabled
       showsHorizontalScrollIndicator={false}
