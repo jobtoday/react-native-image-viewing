@@ -1,22 +1,20 @@
-/**
- * Copyright (c) JOB TODAY S.A. and its affiliates.
- *
- * This source code is licensed under the MIT license found in the
- * LICENSE file in the root directory of this source tree.
- *
- */
-
+const { getDefaultConfig } = require("expo/metro-config");
 const path = require("path");
 
-module.exports = {
-  resolver: {
-    extraNodeModules: new Proxy(
-      {},
-      {
-        get: (target, name) => path.join(process.cwd(), `node_modules/${name}`)
-      }
-    )
-  },
-  projectRoot: path.resolve(__dirname),
-  watchFolders: [path.resolve(__dirname, "../src")]
-};
+const projectRoot = __dirname;
+const repoRoot = path.resolve(projectRoot, "..");
+
+const config = getDefaultConfig(projectRoot);
+
+const rootModules = path
+  .join(repoRoot, "node_modules")
+  .replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+config.watchFolders = [repoRoot];
+config.resolver.nodeModulesPaths = [path.join(projectRoot, "node_modules")];
+config.resolver.blockList = [
+  ...[].concat(config.resolver.blockList ?? []),
+  new RegExp(`^${rootModules}/.*`)
+];
+
+module.exports = config;

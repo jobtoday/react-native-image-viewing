@@ -13,6 +13,7 @@ import {
   StyleSheet,
   View,
   VirtualizedList,
+  VirtualizedListInstance,
   ModalProps,
   Modal,
 } from "react-native";
@@ -71,11 +72,11 @@ function ImageViewing({
   enableSlideShow = false,
   slideShowThreshold = 3000
 }: Props) {
-  const imageList = useRef<VirtualizedList<ImageSource>>(null);
+  const imageList = useRef<VirtualizedListInstance>(null);
   const [opacity, onRequestCloseEnhanced] = useRequestClose(onRequestClose);
   const [currentImageIndex, onScroll, scrollToNextImage] = useImageIndexChange(imageIndex, SCREEN, images);
   const [headerTransform, footerTransform, toggleBarsVisible] =
-    useAnimatedComponents();
+    useAnimatedComponents(visible);
 
   useEffect(() => {
     if (onImageIndexChange) {
@@ -95,7 +96,7 @@ function ImageViewing({
       imageList?.current?.setNativeProps({ scrollEnabled: !isScaled });
       toggleBarsVisible(!isScaled);
     },
-    [imageList]
+    [imageList, toggleBarsVisible]
   );
 
   if (!visible) {
@@ -134,14 +135,14 @@ function ImageViewing({
           showsHorizontalScrollIndicator={false}
           showsVerticalScrollIndicator={false}
           initialScrollIndex={imageIndex}
-          getItem={(_, index) => images[index]}
+          getItem={(_: unknown, index: number) => images[index]}
           getItemCount={() => images.length}
-          getItemLayout={(_, index) => ({
+          getItemLayout={(_: unknown, index: number) => ({
             length: SCREEN_WIDTH,
             offset: SCREEN_WIDTH * index,
             index,
           })}
-          renderItem={({ item: imageSrc }) => (
+          renderItem={({ item: imageSrc }: { item: ImageSource }) => (
             <ImageItem
               onZoom={onZoom}
               imageSrc={imageSrc}
