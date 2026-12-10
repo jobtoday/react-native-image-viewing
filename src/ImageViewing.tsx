@@ -43,6 +43,8 @@ type Props = {
   delayLongPress?: number;
   HeaderComponent?: ComponentType<{ imageIndex: number }>;
   FooterComponent?: ComponentType<{ imageIndex: number }>;
+  enableSlideShow?: boolean;
+  slideShowThreshold?: number;
 };
 
 const DEFAULT_ANIMATION_TYPE = "fade";
@@ -57,7 +59,7 @@ function ImageViewing({
   imageIndex,
   visible,
   onRequestClose,
-  onLongPress = () => {},
+  onLongPress = () => { },
   onImageIndexChange,
   animationType = DEFAULT_ANIMATION_TYPE,
   backgroundColor = DEFAULT_BG_COLOR,
@@ -67,14 +69,12 @@ function ImageViewing({
   delayLongPress = DEFAULT_DELAY_LONG_PRESS,
   HeaderComponent,
   FooterComponent,
+  enableSlideShow = false,
+  slideShowThreshold = 3000
 }: Props) {
   const imageList = useRef<VirtualizedListInstance>(null);
   const [opacity, onRequestCloseEnhanced] = useRequestClose(onRequestClose);
-  const [currentImageIndex, onScroll] = useImageIndexChange(
-    imageIndex,
-    SCREEN,
-    visible
-  );
+  const [currentImageIndex, onScroll, scrollToNextImage] = useImageIndexChange(imageIndex, SCREEN, images);
   const [headerTransform, footerTransform, toggleBarsVisible] =
     useAnimatedComponents(visible);
 
@@ -82,7 +82,13 @@ function ImageViewing({
     if (onImageIndexChange) {
       onImageIndexChange(currentImageIndex);
     }
-  }, [currentImageIndex]);
+    if (enableSlideShow) {
+      const interval = setInterval(() => {
+        scrollToNextImage(imageList.current);
+      }, slideShowThreshold);
+      return () => clearInterval(interval);
+    }
+  }, [currentImageIndex, enableSlideShow]);
 
   const onZoom = useCallback(
     (isScaled: boolean) => {
@@ -153,8 +159,8 @@ function ImageViewing({
             keyExtractor
               ? keyExtractor(imageSrc, index)
               : typeof imageSrc === "number"
-              ? `${imageSrc}`
-              : imageSrc.uri
+                ? `${imageSrc}`
+                : imageSrc.uri
           }
         />
         {typeof FooterComponent !== "undefined" && (
