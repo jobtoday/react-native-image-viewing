@@ -6,80 +6,98 @@
  *
  */
 
-import { useEffect, useState } from "react";
-import { Image, ImageURISource } from "react-native";
+import { useLayoutEffect, useRef, useState } from "react";
+import { Image, type ImageLoadEvent } from "react-native";
 
-import { createCache } from "../utils";
-import { Dimensions, ImageSource } from "../@types";
+import type { Dimensions, ImageSource } from "../@types";
 
-const CACHE_SIZE = 50;
-const imageDimensionsCache = createCache(CACHE_SIZE);
+type ImageLoad = {
+  sourceKey: string;
+  dimensions: Dimensions | null;
+};
 
-const useImageDimensions = (image: ImageSource): Dimensions | null => {
-  const [dimensions, setDimensions] = useState<Dimensions | null>(null);
+const validDimensions = (
+  size: { width?: number; height?: number } | null | undefined
+): Dimensions | null => {
+  const { width, height } = size ?? {};
 
-  const getImageDimensions = (image: ImageSource): Promise<Dimensions> => {
-    return new Promise((resolve) => {
-      if (typeof image == "number") {
-        const cacheKey = `${image}`;
-        let imageDimensions = imageDimensionsCache.get(cacheKey);
+  return typeof width === "number" &&
+    Number.isFinite(width) &&
+    width > 0 &&
+    typeof height === "number" &&
+    Number.isFinite(height) &&
+    height > 0
+    ? { width, height }
+    : null;
+};
 
-        if (!imageDimensions) {
-          const { width, height } = Image.resolveAssetSource(image)!;
-          imageDimensions = { width, height };
-          imageDimensionsCache.set(cacheKey, imageDimensions);
-        }
+const useImageDimensions = (image: ImageSource) => {
+  const sourceKey =
+    typeof image === "number"
+      ? String(image)
+      : JSON.stringify([
+          image.uri,
+          image.bundle,
+          image.method,
+          image.body,
+          image.cache,
+          Object.entries(image.headers ?? {}).sort(),
+        ]);
+  const knownDimensions = validDimensions(
+    typeof image === "number" ? Image.resolveAssetSource(image) : image
+  );
+  const [load, setLoad] = useState<ImageLoad | null>(null);
+  const currentSource = useRef<string | null>(sourceKey);
+  const loadFinished = load?.sourceKey === sourceKey;
 
-        resolve(imageDimensions);
+  useLayoutEffect(() => {
+    currentSource.current = sourceKey;
+    setLoad((previous) => (previous?.sourceKey === sourceKey ? previous : null));
 
-        return;
+    return () => {
+      currentSource.current = null;
+    };
+  }, [sourceKey]);
+
+  const finishLoad = (dimensions: Dimensions | null) => {
+    if (currentSource.current !== sourceKey) {
+      return;
+    }
+
+    setLoad((previous) => {
+      if (
+        previous?.sourceKey === sourceKey &&
+        previous.dimensions?.width === dimensions?.width &&
+        previous.dimensions?.height === dimensions?.height
+      ) {
+        return previous;
       }
 
-      // @ts-ignore
-      if (image.uri) {
-        const source = image as ImageURISource;
-
-        const cacheKey = source.uri as string;
-
-        const imageDimensions = imageDimensionsCache.get(cacheKey);
-
-        if (imageDimensions) {
-          resolve(imageDimensions);
-        } else {
-          // @ts-ignore
-          Image.getSizeWithHeaders(
-            source.uri as string,
-            source.headers as { [key: string]: string },
-            (width: number, height: number) => {
-              imageDimensionsCache.set(cacheKey, { width, height });
-              resolve({ width, height });
-            },
-            () => {
-              resolve({ width: 0, height: 0 });
-            }
-          );
-        }
-      } else {
-        resolve({ width: 0, height: 0 });
-      }
+      return { sourceKey, dimensions };
     });
   };
 
-  let isImageUnmounted = false;
+  const onLoad = ({ nativeEvent: { source } }: ImageLoadEvent) => {
+    // Measure the actual displayed image so remote images are fetched only by
+    // the native image component, including when custom headers are supplied.
+    const dimensions =
+      typeof image === "number"
+        ? knownDimensions ?? validDimensions(source)
+        : validDimensions(source) ?? knownDimensions;
 
-  useEffect(() => {
-    getImageDimensions(image).then((dimensions) => {
-      if (!isImageUnmounted) {
-        setDimensions(dimensions);
-      }
-    });
+    finishLoad(dimensions);
+  };
 
-    return () => {
-      isImageUnmounted = true;
-    };
-  }, [image]);
+  const onError = () => {
+    finishLoad(knownDimensions);
+  };
 
-  return dimensions;
+  return {
+    dimensions: (loadFinished ? load.dimensions : null) ?? knownDimensions,
+    loadFinished,
+    onLoad,
+    onError,
+  };
 };
 
 export default useImageDimensions;

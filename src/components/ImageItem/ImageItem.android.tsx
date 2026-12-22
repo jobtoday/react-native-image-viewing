@@ -6,7 +6,7 @@
  *
  */
 
-import React, { useCallback, useRef, useState } from "react";
+import React, { useCallback, useRef } from "react";
 
 import {
   Animated,
@@ -16,10 +16,12 @@ import {
   NativeScrollEvent,
   NativeSyntheticEvent,
   ScrollViewInstance,
+  View,
 } from "react-native";
 
 import useImageDimensions from "../../hooks/useImageDimensions";
 import usePanResponder from "../../hooks/usePanResponder";
+import { shouldCloseOnSwipe } from "../../swipeToClose";
 
 import { getImageStyles, getImageTransform } from "../../utils";
 import { ImageSource } from "../../@types";
@@ -31,6 +33,11 @@ const SCREEN = Dimensions.get("window");
 const SCREEN_WIDTH = SCREEN.width;
 const SCREEN_HEIGHT = SCREEN.height;
 const INITIAL_OFFSET = { x: 0, y: SCREEN_HEIGHT };
+const SWIPE_CLOSE_THRESHOLDS = {
+  distance: Math.min(SCREEN_HEIGHT / 2, 120),
+  minDistance: SWIPE_CLOSE_OFFSET,
+  velocity: SWIPE_CLOSE_VELOCITY,
+};
 
 type Props = {
   imageSrc: ImageSource;
@@ -52,22 +59,24 @@ const ImageItem = ({
   doubleTapToZoomEnabled = true,
 }: Props) => {
   const imageContainer = useRef<ScrollViewInstance>(null);
-  const imageDimensions = useImageDimensions(imageSrc);
+  const zoomed = useRef(false);
+  const { dimensions, loadFinished, onLoad, onError } =
+    useImageDimensions(imageSrc);
+  // Give the native image a real layout before its intrinsic size is known.
+  const imageDimensions = dimensions ?? SCREEN;
   const [translate, scale] = getImageTransform(imageDimensions, SCREEN);
-  const scrollValueY = new Animated.Value(0);
-  const [isLoaded, setLoadEnd] = useState(false);
-
-  const onLoaded = useCallback(() => setLoadEnd(true), []);
+  const scrollValueY = useRef(new Animated.Value(0)).current;
   const onZoomPerformed = useCallback(
     (isZoomed: boolean) => {
+      zoomed.current = isZoomed;
       onZoom(isZoomed);
       if (imageContainer?.current) {
         imageContainer.current.setNativeProps({
-          scrollEnabled: !isZoomed,
+          scrollEnabled: swipeToCloseEnabled && !isZoomed,
         });
       }
     },
-    [imageContainer]
+    [onZoom, swipeToCloseEnabled]
   );
 
   const onLongPressHandler = useCallback(() => {
@@ -97,13 +106,13 @@ const ImageItem = ({
   const onScrollEndDrag = ({
     nativeEvent,
   }: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const velocityY = nativeEvent?.velocity?.y ?? 0;
-    const offsetY = (nativeEvent?.contentOffset?.y ?? 0) - SCREEN_HEIGHT;
-
     if (
-      (Math.abs(velocityY) > SWIPE_CLOSE_VELOCITY &&
-        Math.abs(offsetY) > SWIPE_CLOSE_OFFSET) ||
-      Math.abs(offsetY) > SCREEN_HEIGHT / 2
+      shouldCloseOnSwipe(
+        nativeEvent,
+        SCREEN_HEIGHT,
+        swipeToCloseEnabled && !zoomed.current,
+        SWIPE_CLOSE_THRESHOLDS
+      )
     ) {
       onRequestClose();
     }
@@ -118,29 +127,37 @@ const ImageItem = ({
   };
 
   return (
-    <ScrollView
-      ref={imageContainer}
-      style={styles.listItem}
-      pagingEnabled
-      nestedScrollEnabled
-      showsHorizontalScrollIndicator={false}
-      showsVerticalScrollIndicator={false}
-      contentContainerStyle={styles.imageScrollContainer}
-      contentOffset={INITIAL_OFFSET}
-      scrollEnabled={swipeToCloseEnabled}
-      {...(swipeToCloseEnabled && {
-        onScroll,
-        onScrollEndDrag,
-      })}
-    >
-      <Animated.Image
-        {...panHandlers}
-        source={imageSrc}
-        style={imageStylesWithOpacity}
-        onLoad={onLoaded}
-      />
-      {(!isLoaded || !imageDimensions) && <ImageLoading />}
-    </ScrollView>
+    <View style={styles.listItem}>
+      <ScrollView
+        ref={imageContainer}
+        style={styles.listItem}
+        pagingEnabled
+        nestedScrollEnabled
+        showsHorizontalScrollIndicator={false}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.imageScrollContainer}
+        contentOffset={INITIAL_OFFSET}
+        scrollEnabled={swipeToCloseEnabled}
+        {...(swipeToCloseEnabled && {
+          onScroll,
+          onScrollEndDrag,
+        })}
+      >
+        <Animated.Image
+          {...(dimensions && loadFinished ? panHandlers : {})}
+          source={imageSrc}
+          style={imageStylesWithOpacity}
+          resizeMode="contain"
+          onLoad={onLoad}
+          onError={onError}
+        />
+      </ScrollView>
+      {!loadFinished && (
+        <View style={StyleSheet.absoluteFill} pointerEvents="none">
+          <ImageLoading />
+        </View>
+      )}
+    </View>
   );
 };
 
