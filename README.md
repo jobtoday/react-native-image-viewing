@@ -107,6 +107,8 @@ To start contributing clone this repo and then run inside `react-native-image-vi
 yarn
 ```
 
+Run `yarn build` and `yarn test` (Node.js 22.13 or newer) to check the library.
+
 Then go inside `example` folder and run:
 
 ```bash

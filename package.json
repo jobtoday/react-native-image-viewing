@@ -18,6 +18,7 @@
   ],
   "scripts": {
     "build": "tsc",
+    "test": "node --experimental-test-module-mocks --test tests/*.test.mjs",
     "prepack": "rm -rf dist && yarn build",
     "postversion": "yarn build"
   },
@@ -46,6 +47,7 @@
     "react": "19.3.1",
     "react-native": "0.88.1",
     "react-native-safe-area-context": "~5.11.1",
+    "react-test-renderer": "19.3.1",
     "typescript": "7.0.2"
   },
   "packageManager": "yarn@4.17.1"

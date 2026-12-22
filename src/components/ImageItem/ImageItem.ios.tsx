@@ -23,6 +23,7 @@ import {
 
 import useDoubleTapToZoom from "../../hooks/useDoubleTapToZoom";
 import useImageDimensions from "../../hooks/useImageDimensions";
+import { shouldCloseOnSwipe } from "../../swipeToClose";
 
 import {
   getImageStyles,
@@ -33,7 +34,6 @@ import { ImageSource } from "../../@types";
 import { ImageLoading } from "./ImageLoading";
 
 const SWIPE_CLOSE_OFFSET = 75;
-const SWIPE_CLOSE_VELOCITY = 1.55;
 const SCREEN = Dimensions.get("screen");
 const SCREEN_WIDTH = SCREEN.width;
 const SCREEN_HEIGHT = SCREEN.height;
@@ -58,9 +58,11 @@ const ImageItem = ({
   doubleTapToZoomEnabled = true,
 }: Props) => {
   const scrollViewRef = useRef<ScrollViewInstance>(null);
-  const [loaded, setLoaded] = useState(false);
   const [scaled, setScaled] = useState(false);
-  const imageDimensions = useImageDimensions(imageSrc);
+  const { dimensions, loadFinished, onLoad, onError } =
+    useImageDimensions(imageSrc);
+  // Give the native image a real layout before its intrinsic size is known.
+  const imageDimensions = dimensions ?? SCREEN;
   const [, scale] = getImageTransform(imageDimensions, SCREEN);
   const fitted =
     imageDimensions && scale
@@ -84,7 +86,8 @@ const ImageItem = ({
     fitted
   );
   const lastScaled = useRef(false);
-  const scrollValueY = new Animated.Value(0);
+  const dragStartY = useRef<number | null>(null);
+  const scrollValueY = useRef(new Animated.Value(0)).current;
   const scaleValue = new Animated.Value(scale || 1);
   const translateValue = new Animated.ValueXY(translate);
   const maxScale = scale && scale > 0 ? Math.max(1 / scale, 1) : 1;
@@ -102,7 +105,15 @@ const ImageItem = ({
 
   const syncZoom = useCallback(
     (zoomScale?: number) => {
-      const isScaled = (zoomScale ?? 0) > 1;
+      if (typeof zoomScale !== "number") {
+        return;
+      }
+
+      const isScaled = zoomScale > 1;
+
+      if (isScaled) {
+        dragStartY.current = null;
+      }
 
       if (lastScaled.current === isScaled) {
         return;
@@ -115,17 +126,25 @@ const ImageItem = ({
     [onZoom]
   );
 
+  const onScrollBeginDrag = ({
+    nativeEvent,
+  }: NativeSyntheticEvent<NativeScrollEvent>) => {
+    syncZoom(nativeEvent.zoomScale);
+    dragStartY.current = lastScaled.current ? null : nativeEvent.contentOffset.y;
+  };
+
   const onScrollEndDrag = useCallback(
     ({ nativeEvent }: NativeSyntheticEvent<NativeScrollEvent>) => {
-      const velocityY = nativeEvent?.velocity?.y ?? 0;
-      const scaled = (nativeEvent?.zoomScale ?? 0) > 1;
-
+      const startY = dragStartY.current;
+      dragStartY.current = null;
       syncZoom(nativeEvent?.zoomScale);
 
       if (
-        !scaled &&
-        swipeToCloseEnabled &&
-        Math.abs(velocityY) > SWIPE_CLOSE_VELOCITY
+        shouldCloseOnSwipe(
+          nativeEvent,
+          startY,
+          swipeToCloseEnabled && !lastScaled.current
+        )
       ) {
         onRequestClose();
       }
@@ -138,7 +157,7 @@ const ImageItem = ({
   }: NativeSyntheticEvent<NativeScrollEvent>) => {
     syncZoom(nativeEvent?.zoomScale);
 
-    if (!swipeToCloseEnabled || (nativeEvent?.zoomScale ?? 0) > 1) {
+    if (!swipeToCloseEnabled || lastScaled.current) {
       return;
     }
 
@@ -166,6 +185,7 @@ const ImageItem = ({
         contentContainerStyle={contentContainerStyle}
         centerContent
         scrollEnabled={swipeToCloseEnabled}
+        onScrollBeginDrag={onScrollBeginDrag}
         onScrollEndDrag={onScrollEndDrag}
         scrollEventThrottle={1}
         onScroll={onScroll}
@@ -178,11 +198,13 @@ const ImageItem = ({
           <Animated.Image
             source={imageSrc}
             style={imageStylesWithOpacity}
-            onLoad={() => setLoaded(true)}
+            resizeMode="contain"
+            onLoad={onLoad}
+            onError={onError}
           />
         </TouchableWithoutFeedback>
       </ScrollView>
-      {(!loaded || !imageDimensions) && (
+      {!loadFinished && (
         <View style={styles.loading} pointerEvents="none">
           <ImageLoading />
         </View>

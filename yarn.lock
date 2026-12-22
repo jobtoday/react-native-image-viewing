@@ -1659,6 +1659,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"react-is@npm:^19.3.1":
+  version: 19.3.1
+  resolution: "react-is@npm:19.3.1"
+  checksum: 10c0/428e02d986d56f1859c57756084489f6d2900fd686905003c405b32f1168738b78772bfa4bb6c706f5ac821199171522c28bf6434281f524f901459390a19606
+  languageName: node
+  linkType: hard
+
 "react-native-image-viewing@workspace:.":
   version: 0.0.0-use.local
   resolution: "react-native-image-viewing@workspace:."
@@ -1667,10 +1674,15 @@ __metadata:
     react: "npm:19.3.1"
     react-native: "npm:0.88.1"
     react-native-safe-area-context: "npm:~5.11.1"
+    react-test-renderer: "npm:19.3.1"
     typescript: "npm:7.0.2"
   peerDependencies:
     react: ">=18.0.0"
     react-native: ">=0.76.0"
+    react-native-safe-area-context: ">=4.0.0"
+  peerDependenciesMeta:
+    react-native-safe-area-context:
+      optional: true
   languageName: unknown
   linkType: soft
 
@@ -1736,6 +1748,18 @@ __metadata:
   languageName: node
   linkType: hard
 
+"react-test-renderer@npm:19.3.1":
+  version: 19.3.1
+  resolution: "react-test-renderer@npm:19.3.1"
+  dependencies:
+    react-is: "npm:^19.3.1"
+    scheduler: "npm:^0.28.0"
+  peerDependencies:
+    react: ^19.3.1
+  checksum: 10c0/5c777dfad9c35011f0618ff854a3bc755e2f4ff168573cc91fea784b3c156258fca57e900f13ed9bdbb7fb144e4a2d82efe05c6abba2359675f0f6a91523b511
+  languageName: node
+  linkType: hard
+
 "react@npm:19.3.1":
   version: 19.3.1
   resolution: "react@npm:19.3.1"
@@ -1757,7 +1781,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"scheduler@npm:0.28.0":
+"scheduler@npm:0.28.0, scheduler@npm:^0.28.0":
   version: 0.28.0
   resolution: "scheduler@npm:0.28.0"
   checksum: 10c0/783c8e5ce89d41273a02ed6dc0e3d24bd60e05c9e8f7e3adfc6c82e7c69935500d90e343f1ee26d592fc7504e8a2532573c6368def3e93bfe812391fa53efaf4
